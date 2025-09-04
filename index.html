@@ -1,53 +1,120 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciador Financeiro</title>
-    <link rel="stylesheet" href="style.css">  
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <script src="script.js" defer></script>
 </head>
-<body>
-    <div id="titulo">
+<body>  
+    <div id="header">
         <h1>Gerenciador Financeiro</h1>
     </div>
-    <div id="formulario">
-        <form id="gastos-form">
-             <label for="entrada" class="form-label">Entrada:</label>
-             <input type="text" id="entrada" name="entrada">
-             <br>
-             <label for="saida" class="form-label">Saída:</label>
-             <input type="text" id="saida" name="saida">
-             <br>
-             <label for="origem" class="form-label">Origem do Gasto:</label>
-            <select id="origem" name="origem" required>
-                <option value="Streaming">Streaming</option>
-                <option value="Comida">Comida</option>
-                <option value="Mercado">Mercado</option>
-                <option value="Transporte">Transporte</option>
-                <option value="Outros">Outros</option>
-            </select>
-            <br>
-             <button type="submit" class="botao">Adicionar</button>
-        </form>
+    <div id ="menu">
+        <nav class="menu-lista">
+            <ul >
+                <li><a href="index.html">Início</a></li>
+                <li><a href="relatorio.html">Relatórios</a></li>
+            </ul>
+        </nav>
     </div>
-        <div class="linha">
-            <div class="coluna-lado">
-                    <div class="resultado">
-                        <h2>Resumo</h2>
-                        <p id="total-entrada">Total de Entrada: R$ 0,00</p>
-                        <p id="total-saida">Total de Saída: R$ 0,00</p>
-                        <p id="saldo">Saldo Atual: R$ 0,00</p>
-                                
-                    </div>
-             </div>
-                <div class="coluna-lado">
-                    <ul id="lista-gastos"></ul> <!-- Adicionado aqui -->
-                    <button id="ver-mais" class="botao">Ver Mais</button>
-                    <button id="relatorio" class="botao" onclick="window.location.href='relatorio.html'">Relatório</button>
+    <main id = "conteudo-principal">
+        <div id= "conteudo">
+            <section id="formulario">
+                <h2>Adicionar Transação</h2>
+                <form id="transacao-form">
+                    <label for="categoria">Categoria:</label>
+                    <select id="categoria" name="categoria" required>
+                        <optgroup label="Renda">
+                            <option value="salario">Salário</option>
+                            <option value="freelance">Freelance</option>
+                            <option value="investimentos">Investimentos</option>
+                        </optgroup>
+                        <optgroup label="Despesas Fixas">
+                            <option value="aluguel">Aluguel</option>
+                            <option value="conta-luz">Conta de Luz</option>
+                            <option value="conta-agua">Conta de Água</option>
+                            <option value="internet">Internet</option>
+                            <option value="telefone">Telefone</option>
+                        </optgroup>
+                        <optgroup label="Alimentação">
+                            <option value="supermercado">Supermercado</option>
+                            <option value="delivery">Delivery - Ifood</option>
+                            <option value="comer-fora">Restaurantes / Lanchonetes</option>
+                            <option value="sobremesas">Sobremesas</option>
+                        </optgroup>
+
+                        <optgroup label="Transporte">
+                            <option value="combustivel">Combustível</option>
+                            <option value="uber">Uber / Táxi</option>
+                        </optgroup>
+
+                        <optgroup label="Lazer">
+                            <option value="cinema">Cinema</option>
+                            <option value="shows">Shows / Eventos</option>
+                            <option value="viagens">Viagens</option>
+                            <option value="assinaturas">Assinaturas (Spotify, Netflix, etc.)</option>
+                            <option value="presentes">Presentes / Compras Pessoais</option>
+                            <option value="hobbies">Hobbies</option>
+                        </optgroup>
+
+                        <optgroup label="Saúde">
+                            <option value="medicamentos">Medicamentos</option>
+                            <option value="consultas">Consultas Médicas</option>
+                            <option value="exames">Exames</option>
+                        </optgroup>
+                        </select>
+                        
+                    <label for="valor">Valor:</label>
+                    <input type="number" id="valor" name="valor" required step="0.01" min="0" placeholder="R$ 0,00">
+
+                    <label for="tipo">Tipo:</label>
+                    <select id="tipo" name="tipo">
+                        <option value="entrada">Entrada</option>
+                        <option value="saida">Saída</option>
+                    </select>
+
+                    <label for="data">Data:</label>
+
+                    <input type="date" id="data" name="data" required>
+
+                    <button type="submit">Adicionar</button>
+                    <button type="reset">Limpar</button>
+                </form>
+            </section>
+        </div>
+    <div id="relatorio-container">
+            <div id="transacao-container">
+                <div id ="transacao-lista">
+                    <h2>Transações</h2>
+                    <table id="transacoes">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Tipo</th>
+                                <th colspan="2">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transacao-tbody">
+                            <!-- As transações serão inseridas aqui dinamicamente -->
+                        </tbody>
+                    </table>
                 </div>
-        </div>    
+            </div>    
+            <div id="total">
+                <h2>Total</h2>
+                <p> Total Entradas: <span id="totalEntradas"> R$ 0.00</span></p>
+                <p> Total Saídas: <span id="totalSaidas"> R$ 0.00</span></p>
+                <p> <strong>Total Geral: <span id="totalGeral"> R$ 0.00</span></strong> </p>
+            </div>
+        </div>
+    </main>
+    <div id="footer">
+        <p>&copy; Awgozz </p>
+    </div>
 </body>
 </html>

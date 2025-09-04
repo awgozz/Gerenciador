@@ -1,193 +1,298 @@
+/*
+***** LIMPAR FORMATAÇÔES *****
+*/ 
+
 *{
-    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* ***** FORMATAÇÕES GENÉRICAs ***** */
+html, body {
+    height: 100%;
+    width: 100%;
+    caret-color: transparent;
+
 }
 body{
-    font-family: 'Courier New', Courier, monospace;
-}
-
-#titulo{
-    display: flex;
-    justify-content: center;
-}
-/* Estilo do formulário */
-#formulario{
-    display:flex;
-    flex-direction: row;
-    align-items: center;
-    margin: 20px;
-    padding: 20px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    background-color: #f9f9f9;
-    box-shadow: 0 0 10px rgba(0, 0, 0.1);
-}
-/* Remover as setas dos campos de entrada do tipo number */
-input[type=number]::-webkit-outer-spin-button,
-input[type=number]::-webkit-inner-spin-button {
+    font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    font-size: 16px;
+    color: #0f0f0f;
+    padding-bottom: 50px;
+    /* Chrome, Safari, Edge */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
-}
-input[type=number] {
-    appearance: textfield;
+    }
+
+    /* Firefox */
+    input[type=number] {
     -moz-appearance: textfield;
+    }
+
 }
-/* Estilo do formulário de gastos */
-#gastos-form{
+
+/* ***** HEADER ***** */
+
+#header{
     display: flex;
-    align-items:center;
-    font-size: 25px;
-    
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
 }
-/* Estilo dos campos de entrada */
-#entrada, #saida{
+
+#header h1{
+    font-size: 30px;
+    color: #0f0f0f;
+}
+/* ***** MENU ***** */
+#menu{
     display: flex;
+    justify-content: center;
+    padding: 10px 0;
+}
+.menu-lista ul{
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+.menu-lista li a{
+    text-decoration: none;
+    color: #0f0f0f;
+    font-weight: bold;
+}
+
+.menu-lista li a:hover{
+    color: #45a049;
+}
+/* ***** CONTEÚDO ***** */
+#conteudo{
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+#conteudo section{
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+#conteudo h2{
+    font-size: 24px;
+    margin-bottom: 20px;
+    text-align: center;
+    color: #050505;
+}
+
+/* ***** FORMULÁRIO ***** */
+#transacao-form{
+    display: flex;
+    flex-direction:row;
+    gap: 15px;
+}
+#transacao-form label{
+    font-weight: bold;
+    color: #0f0f0f;
+    font-size: 18px;
+}
+#transacao-form input {
     width: 100%;
     padding: 10px;
     border: 1px solid #ccc;
-    box-sizing: border-box;
-    border-radius: 10px;
-    margin-bottom: 15px;
+    border-radius: 4px;
+    font-size: 16px;
+}   
+
+#transacao-form select {
+    width: 40%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
 }
-/* Estilo da seção de resultados */
-.resultado{
+
+#transacao-form button {
+    padding: 10px 20px;
+    background-color: #45a049;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+#transacao-form button:hover {
+    background-color: #3e8e41;
+}
+
+/* ***** TABELA DE TRANSAÇÕES ***** */
+#relatorio-container {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 20px;
+    padding: 20px;
+    align-items: start;
+}
+
+#transacao-container, #total {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0px 10px rgba(0,0,0,0.1);
+}
+
+#transacao-lista h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    text-align: center;
+    color: #050505;
+}
+
+#transacoes {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0px 5px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    
+}
+
+/* Cabeçalho da tabela */
+#transacoes thead {
+    background-color: #2e7d32;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#transacoes th, #transacoes td {
+    padding: 12px 15px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+/* Linhas alternadas */
+#transacoes tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Hover da linha */
+#transacoes tbody tr:hover {
+    background-color: #e0f7fa;
+    transition: background-color 0.3s ease;
+}
+
+/* Célula do botão "Deletar" */
+#transacoes td:last-child {
+    color: red;
+    font-weight: bold;
+    cursor: pointer;
+}
+/*======================================================*/
+
+
+/* PAGINA  RELATORIO TRANSAÇÃO */
+#relatorio-transacoes {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;   
+    caret-color: transparent;
+    cursor: default;
+}
+
+#relatorio-transacoes th {
+    color: rgb(3, 3, 3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.button{
+    padding: 10px 20px;
+    background-color: #45a049;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    display: block;
+    margin: 20px auto 0 auto;
+    
+}
+.button:hover {
+    background-color: #3e8e41;
+    transition: background-color 0.3s ease;
+}
+
+#graficoResumo {
+    display: block;
+    height: 500px !important;
+    width: 500px !important;
+    margin-top: 20px;
+    caret-color: transparent;
+    cursor: default;
+}
+
+
+
+
+
+/*======================================================*/
+
+
+/* TOTAL */
+#total h2 {
+    margin-bottom: 15px;
+    text-align: center;
+}
+#total {
+    font-size: 18px;
+    color: #0f0f0f;
+    font-weight: bold;
+    line-height: 1.6;
+    caret-color: transparent;
+    cursor: default;
     display: flex;
     flex-direction: column;
-    margin: 20px;
-    padding: 20px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    background-color: #f9f9f9;
-    box-shadow: 0 0 10px rgba(0, 0, 0.1);
+    gap: 10px;
 }
-/*Estilo da Seleção */
-#origem{
-    width: 100%;
-    padding: 10px;
-    margin-left :20px ;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    background-color: #f9f9f9;
-    box-sizing: border-box;
+#total p {
+    margin: 5px 0;
     font-size: 16px;
-    margin-bottom: 15px;
-}
-/*Edita as Letras do formulario*/
-.form-label{
-    display: block;
-    margin-bottom: 10px;
-    padding: 10px;
-}
-#lista-gastos{
-    list-style: none;
-    width: 33,33%;
-    max-height: 200px;
-    overflow-y: hidden;
-    top:0;
-    left:0;
-    margin: 20px;
-    padding: 20px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    background-color: #f9f9f9;
-    box-shadow: 0 0 10px rgba(0, 0, 0.1);
-    transition: max-height 0.3s ease;
-    
-}
-/* Estiiza as linhas e colunas*/
-.coluna-lado{
-    float: left;
-    width: 50%;
-}
-
-.linha::after{
-    content: "";
-    display: table;
-    clear: both;
-}
-/* Estilo dos botões */
-button{
-    padding: 15px;
-    margin-bottom: 15px;
-    margin-left: 15px;
-    border:none;
-    border-radius: 5px;
-    background-color: #4CAF50;
-    color: antiquewhite;
-    font-weight: bold;
-    font-size: 15px;
-    cursor: pointer;
-    font-family: 'Courier New', Courier, monospace;
-    transition: background-color 0.3s ease;
-}
-/* Efeito de hover para os botões */
-button:hover{
-    background-color: #45a049;
-}
-
-/* Estilo do botão de ver-mais */
-#ver-mais
-{
-    padding: 15px;
-    margin-bottom: 15px;
-    margin-left: 15px;
-    border:none;
-    border-radius: 5px;
-    background-color: #4CAF50;
-    color: antiquewhite;
-    font-weight: bold;
-    font-size: 15px;
-    cursor: pointer;
-    font-family: 'Courier New', Courier, monospace;
-    transition: background-color 0.3s ease;
-}
-
-#ver-mais:hover
-{
-    background-color: #45a049;
-}
-
-/* Estilo do botão de Relatorio */
-#relatorio
-{
-    padding: 15px;
-    margin-bottom: 15px;
-    margin-left: 15px;
-    border:none;
-    border-radius: 5px;
-    background-color: #4CAF50;
-    color: antiquewhite;
-    font-weight: bold;
-    font-size: 15px;
-    cursor: pointer;
-    font-family: 'Courier New', Courier, monospace;
-    transition: background-color 0.3s ease;
-}
-
-#relatorio:hover
-{
-    background-color: #45a049;
 }
 
 
-/* Estilo para Dashboard */
-#resumo{
-    display: flex;
-    flex-direction: row;
-    justify-content: space-evenly;
-    margin: 10px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    background-color: #f9f9f9;
-    box-shadow: 0 0 10px rgba(0, 0, 0.1);
+/* ***** FOOTER ***** */
+#footer{
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background: #ccc;
+    color: #0c0c0c;
+    text-align: center;
+    padding: 10px 0;
+    z-index: 100;
+    caret-color: transparent;
+    cursor: default;
 }
-/* Estilo para os graficos */
-#grafico-gastos, #grafico-origem{
-    width: 100;
-    height: 250px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    background-color: #f9f9f9;
-    box-shadow: 0 0 10px rgba(0, 0, 0.1);
-    margin: 20px;
+/* ***** MEDIA QUERIES ***** */
+@media (max-width: 768px) { 
+    #transacao-form {
+        flex-direction: column;
+    }
+    #transacao-form input, #transacao-form select, #transacao-form button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    #relatorio-container {
+        grid-template-columns: 1fr;
+    }
 }

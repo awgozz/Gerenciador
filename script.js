@@ -1,49 +1,171 @@
-// Passo 1: Capturar o Evento de Envio do Formulário
-document.querySelector("#gastos-form").addEventListener('submit', function(event) {
-    // Prevenir o comportamento padrão de envio do formulário
-    event.preventDefault();
+
+
+/**
+REFERENCIADO ELEMENTOS 
+ */
+const formulario = document.getElementById('transacao-form');
+const tbody = document.getElementById('transacao-tbody');
+const atualizarTotalBtn = document.getElementById('atualizar-total');
+
+
+console.log("Script carregado com sucesso!");
+
+/** Array para Armazenar as transações */
+let transacoes = [];
+let editaIndice = null;
+
+
+/**Função para salvar no local storage */
+function SalvarLocalStorage() {
+  localStorage.setItem('minhasTransacoes', JSON.stringify(transacoes));
+}
+
+/**Função para carregar do Local Storage */
+function carregarLocalStorage() {
+  const dadosSalvos = localStorage.getItem('minhasTransacoes');
+  if (dadosSalvos) {
+    transacoes = JSON.parse(dadosSalvos);
+    renderizarTransacoes();
+    atualizarTotais();
+  }
+}
 
 
 
-    // Passo 2: Obter os Valores de Entrada, Saída e Origem
-    const entrada = parseFloat(document.querySelector("#entrada").value.replace(',', '.'));
-    const saida = parseFloat(document.querySelector("#saida").value.replace(',', '.'));
-    const origem = document.querySelector("#origem").value;
-    const listaGastos = document.querySelector("#lista-gastos");
-    const novoGasto = document.createElement('li');
+/** * Função para adicionar uma transação
+ */
 
-    // Verificar se os valores são números válidos
-    if (isNaN(entrada) || isNaN(saida)) {
-        alert('Por favor, insira valores válidos para entrada e saída.');
-        return;
+function renderizarTransacoes() {
+  tbody.innerHTML = '';
+  transacoes.forEach((transacao, indice) => {
+    const tr = document.createElement('tr');
+    const [ano, mes, dia] = transacao.data.split('-');
+    const dataFormatada = `${dia}/${mes}/${ano}`;
+
+    if (editaIndice == indice) {
+      // Modo edição inline só para o campo valor
+      tr.innerHTML = `
+        <td>${dataFormatada}</td>
+        <td>${transacao.categoria.toUpperCase()}</td>
+        <td>
+          <input type="number" id="edit-valor" value="${transacao.valor}" step="0.01">
+        </td>
+        <td>${transacao.tipo.toUpperCase()}</td>
+        <td>
+          <button class="btn btn-success salvar" data-indice="${indice}">💾</button>
+          <button class="btn btn-secondary cancelar" data-indice="${indice}">❌</button>
+        </td>
+      `;
+    } else {
+      tr.innerHTML = `
+        <td>${dataFormatada}</td>
+        <td>${transacao.categoria.toUpperCase()}</td>
+        <td>${transacao.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+        <td>${transacao.tipo.toUpperCase()}</td>
+        <td>
+          <button class="btn btn-primary editar" data-indice="${indice}">✏️</button>
+          <button class="btn btn-danger deletar" data-indice="${indice}">🗑️</button>
+        </td>
+      `;
     }
+    tbody.appendChild(tr);
+  });
 
-    // Passo 3: Atualizar os Totais e o Saldo
-    let totalEntrada = parseFloat(document.querySelector("#total-entrada").innerText.replace('Total de Entrada: R$ ', '').replace(',', '.'));
-    let totalSaida = parseFloat(document.querySelector("#total-saida").innerText.replace('Total de Saída: R$ ', '').replace(',', '.'));
+  // Evento deletar
+  document.querySelectorAll(".deletar").forEach(btn => {
+    btn.onclick = function() {
+      const i = this.getAttribute("data-indice");
+      transacoes.splice(i, 1);
+      editaIndice = null;
+      renderizarTransacoes();
+      SalvarLocalStorage();
+      atualizarTotais();
+    };
+  });
 
-    totalEntrada += entrada;
-    totalSaida += saida;
+  // Evento editar
+  document.querySelectorAll(".editar").forEach(btn => {
+    btn.onclick = function() {
+      editaIndice = this.getAttribute("data-indice");
+      renderizarTransacoes();
+    };
+  });
 
-    // Calcular o saldo atual
-    const saldoAtual = totalEntrada - totalSaida;
+  // Evento salvar edição inline
+  document.querySelectorAll(".salvar").forEach(btn => {
+    btn.onclick = function() {
+      const i = this.getAttribute("data-indice");
+      const novoValor = parseFloat(document.getElementById('edit-valor').value.replace(',', '.'));
+      transacoes[i].valor = novoValor;
+      editaIndice = null;
+      renderizarTransacoes();
+      SalvarLocalStorage();
+      atualizarTotais();
+    };
+  });
 
-    // Passo 4: Exibir os Resultados
-    document.querySelector('#total-entrada').innerText = `Total de Entrada: R$ ${totalEntrada.toFixed(2).replace('.', ',')}`;
-    document.querySelector('#total-saida').innerText = `Total de Saída: R$ ${totalSaida.toFixed(2).replace('.', ',')}`;
-    document.querySelector('#saldo').innerText = `Saldo Atual: R$ ${saldoAtual.toFixed(2).replace('.', ',')}`;
+  // Evento cancelar edição inline
+  document.querySelectorAll(".cancelar").forEach(btn => {
+    btn.onclick = function() {
+      editaIndice = null;
+      renderizarTransacoes();
+    };
+  });
+}
 
-    // Exibir a origem do gasto (opcional, pode ser exibido em um log ou em uma lista)
-    novoGasto.textContent =   `R$ ${saida.toFixed(2).replace('.', ',')} ${origem}`;
-    listaGastos.appendChild(novoGasto);
+function atualizarTotais() {
+  // aqui vamos calcular e mostrar os totais
+  const totalEntrada = transacoes.filter(t => t.tipo === 'entrada')
+    .reduce((acc, t) => acc + t.valor, 0);
 
+  const totalSaida = transacoes.filter(t => t.tipo === 'saida')
+    .reduce((acc, t) => acc + t.valor, 0);
 
-    // Limpar os campos de entrada
-    document.querySelector('#entrada').value = '';
-    document.querySelector('#saida').value = '';
-    document.querySelector('#origem').value = 'Streaming'; // Resetar para o valor padrão
+  const saldoFinal = totalEntrada - totalSaida;
+  const totalEntradaFormatado = totalEntrada.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const totalSaidaFormatado = totalSaida.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const saldoFinalFormatado = saldoFinal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  if (saldoFinal < 0) {
+    document.getElementById('totalGeral').style.color = 'red', fontWeight = 'bold' ;
+  } else {
+    document.getElementById('totalGeral').style.color = 'green', fontWeight = 'bold' ;
+  }
+  // Atualiza os elementos HTML com os totais
+  document.getElementById('totalEntradas').textContent = totalEntradaFormatado;
+  document.getElementById('totalSaidas').textContent = totalSaidaFormatado;
+  document.getElementById('totalGeral').textContent = saldoFinalFormatado;
+  
+}
+
+formulario.addEventListener('submit', function(event) {
+    event.preventDefault(); // Evita o envio do formulário
     
-
-    //Pagina relatorio
+    const categoria = document.getElementById('categoria').value;
+    const valor = parseFloat(document.getElementById('valor').value.replace(',', '.')); 
+    const tipo = document.getElementById('tipo').value; 
+    const data = document.getElementById('data').value;
     
+    const transacao = { 
+        categoria: categoria,
+        valor: valor,
+        tipo: tipo,
+        data: data
+    };
+
+    // Verifica se estamos editando uma transação
+    if (editaIndice !== null) {
+        transacoes[editaIndice] = transacao; // Atualiza a transação existente
+        editaIndice = null; // Reseta o índice de edição
+    }
+    else {
+      transacoes.push(transacao);
+    } // Adiciona uma nova transação
+    formulario.reset(); // Limpa o formulário
+    renderizarTransacoes();
+    SalvarLocalStorage();
+    atualizarTotais();
+
 });
+
+carregarLocalStorage();
